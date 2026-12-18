@@ -43,11 +43,11 @@ Requests:
             iterations, duration_ms, cost_usd, labels}, ...]}
         A take is one press of PLAY in the rack: a run, an A/B pair, or a setlist (takes.py).
     {"id": "c", "type": "conversations", "rack_preset": "rack-…" | null, "chat": "ch1", "limit": 50}
-        -> {"id": "c", "type": "conversations", "max_turns": 3, "conversations": [{root_run_id,
+        -> {"id": "c", "type": "conversations", "max_turns": 10, "conversations": [{root_run_id,
             last_run_id, turns, title, started_at, ended_at, cost_usd, last_status,
             data_source}, ...]}  (most recently active first)
     {"id": "c", "type": "conversation", "run_id": "<any run in it, usually the last>"}
-        -> {"id": "c", "type": "conversation", "max_turns": 3, "turns": [{run_id,
+        -> {"id": "c", "type": "conversation", "max_turns": 10, "turns": [{run_id,
             parent_run_id, prompt, answer, status, error, iterations, queries, duration_ms,
             cost_usd, started_at, data_source}, ...]}  (oldest first, up to run_id)
         A conversation is a question and its follow-ups (conversations.py). "chat" (optional)

@@ -120,7 +120,7 @@ def test_serve_conversations_and_conversation(tmp_path, traces):
     convos, convo, bad, chat_only, bad_chat = out.messages
     assert chat_only["conversations"] == []
     assert bad_chat["type"] == "error" and "chat" in bad_chat["error"]
-    assert convos["type"] == "conversations" and convos["max_turns"] == MAX_TURNS == 3
+    assert convos["type"] == "conversations" and convos["max_turns"] == MAX_TURNS == 10
     assert [c["root_run_id"] for c in convos["conversations"]] == ["n1", "late"]
     assert convo["type"] == "conversation" and [t["run_id"] for t in convo["turns"]] == ["n1", "n2"]
     assert bad["type"] == "error" and "run_id" in bad["error"]
