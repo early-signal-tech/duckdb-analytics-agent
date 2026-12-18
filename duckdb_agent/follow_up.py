@@ -25,9 +25,10 @@ from dataclasses import dataclass
 from .tracing import TracesDB, sql_literal
 
 
-# Questions in one conversation, counting the new one. Analytical follow-ups rarely go
-# deeper, and keeping it short means every earlier turn fits whole.
-MAX_TURNS = 3
+# Questions in one conversation, counting the new one. Every earlier turn goes in whole
+# (an answer is cut at MAX_ANSWER_CHARS), so the digest grows with each one: at 10 it's
+# still a modest first message.
+MAX_TURNS = 10
 
 # An earlier answer longer than this is cut, with a note.
 MAX_ANSWER_CHARS = 6_000

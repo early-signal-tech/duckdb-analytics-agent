@@ -87,18 +87,20 @@ def test_a_structured_answer_cites_its_supporting_sql(conn, traces):
     assert "count(*)" not in message
 
 
-def test_a_conversation_holds_at_most_three_questions(conn, traces):
-    assert MAX_TURNS == 3
-    first = answered(conn, traces, "Q1?", "A1.")
-    second = answered(conn, traces, "Q2?", "A2.", parent=first)
-    third, client = ask(conn, traces, "Q3?", response("end_turn", text("A3.")), parent=second)
+def test_a_conversation_holds_at_most_ten_questions(conn, traces):
+    assert MAX_TURNS == 10
+    runs = [answered(conn, traces, "Q1?", "A1.")]
+    for n in range(2, MAX_TURNS):
+        runs.append(answered(conn, traces, f"Q{n}?", f"A{n}.", parent=runs[-1]))
+    last, client = ask(conn, traces, f"Q{MAX_TURNS}?", response("end_turn", text("done.")), parent=runs[-1])
     message = first_message(client)
-    assert message.index("Q1?") < message.index("Q2?") < message.index("Q3?")
-    assert [t["run_id"] for t in load_thread(traces, second)] == [first, second]
+    positions = [message.index(f"Q{n}?") for n in range(1, MAX_TURNS + 1)]
+    assert positions == sorted(positions)
+    assert [t["run_id"] for t in load_thread(traces, runs[-1])] == runs
 
     runs_before = traces.execute("SELECT count(*) FROM agent_runs").fetchone()
-    with pytest.raises(FollowUpError, match="already has 3 questions"):
-        ask(conn, traces, "Q4?", parent=third.run_id)
+    with pytest.raises(FollowUpError, match=f"already has {MAX_TURNS} questions"):
+        ask(conn, traces, f"Q{MAX_TURNS + 1}?", parent=last.run_id)
     assert traces.execute("SELECT count(*) FROM agent_runs").fetchone() == runs_before  # nothing traced
 
 

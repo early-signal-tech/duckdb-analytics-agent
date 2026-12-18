@@ -70,7 +70,7 @@ result = run_agent(conn, prompt, on_event=print, cancel=cancel)   # cancel.set()
 
 A run can continue an earlier one: `run_agent(..., parent_run_id=...)`, `--follow-up RUN_ID` on the command line, or `"parent_run_id"` in the app protocol. The earlier turns are read from the traces and go at the top of the first message as `<previous_turn>` blocks: each turn's question, its answer (with its status), the SQL it rests on (a structured answer's `supporting_sql`, else the last query that ran), and its tables. Nothing else is replayed. The system prompt tells Claude to treat old numbers as context and re-run the SQL to confirm them. The run ID is in the `[Final]` log line.
 
-- A conversation has at most 3 questions (`follow_up.MAX_TURNS`), counting the new one.
+- A conversation has at most 10 questions (`follow_up.MAX_TURNS`), counting the new one.
 - The parent must have finished. An unknown or still-running parent is refused before anything is traced (`FollowUpError`).
 - With no data named, a follow-up runs on the parent's data. It can switch to another database (a `--db` file, a `ducklake:` URI, remote data), and Claude is told what changed. It can't switch to `--load` files or `--tpch` data.
 - Only facts are stored: `agent_runs.parent_run_id`, `parent_run_id` in the `run_start` event, and a `follow_up_context` event naming the turns that went in. The digest is rebuilt from them. A conversation is the chain of `parent_run_id` links.
